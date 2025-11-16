@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiqh Thaharah - Media Pembelajaran & Kuis</title>
+    <!-- Load Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* Setup Font dan Warna Dasar */
+        :root {
+            --color-cream: #FFF8E1; /* Pastel Cream */
+            --color-orange: #FF7043; /* Bright Orange */
+            --color-pastel-blue: #A3D8FF; /* Pastel Blue */
+            --color-purple: #9370DB; /* Soft Purple for CTA/Active */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-cream);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Styling Header (Judul Utama) */
+        #main-title-bar {
+            background-color: #FFFFFF;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Gaya Konten Kartu Umum */
+        .content-card {
+            background-color: #FFFFFF;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 0 5px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+        .content-card:hover {
+            transform: translateY(-3px);
+        }
+
+        /* Gaya Kartu Menu di Beranda & Daftar Materi */
+        .menu-card {
+            border-radius: 1rem;
+            padding: 1.5rem;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .menu-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Judul Section Materi */
+        .content-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--color-orange);
+            border-bottom: 4px solid var(--color-pastel-blue);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Animasi untuk pesan Waktu Habis */
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fade-in 1s ease-out;
+        }
+
+        /* Sticky Header untuk Navigasi Materi (Hanya muncul di halaman Materi) */
+        #material-nav-sticky {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: #ffffffd0;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Gaya Tombol Opsi Kuis */
+        .quiz-option {
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        .quiz-option:hover:not(:disabled) {
+            background-color: #f3f4f6;
+        }
+        .quiz-option.selected {
+            background-color: #FDBA74; /* orange-300 */
+            border-color: #F97316; /* orange-600 */
+            box-shadow: 0 4px 6px -1px rgba(251, 146, 60, 0.3);
+            transform: scale(1.01);
+        }
+        .quiz-nav-button:disabled {
+            background-color: #D1D5DB; /* gray-300 */
+            cursor: not-allowed;
+        }
+    </style>
+    
+    <!-- FIX UNTUK TAILWIND JIT COMPILER (MANDATORY) -->
+    <div class="hidden">
+        <!-- Colors used: orange, red, purple, blue, green, teal -->
+        <span class="bg-orange-100 border-orange-500 hover:border-orange-600 text-orange-700 text-orange-500"></span>
+        <span class="bg-red-100 border-red-500 hover:border-red-600 text-red-700 text-red-500"></span>
+        <span class="bg-purple-100 border-purple-500 hover:border-purple-600 text-purple-700 text-purple-500"></span>
+        <span class="bg-blue-100 border-blue-500 hover:border-blue-600 text-blue-700 text-blue-500"></span>
+        <span class="bg-green-100 border-green-500 hover:border-green-600 text-green-700 text-green-500"></span>
+        <span class="bg-teal-100 border-teal-500 hover:border-teal-600 text-teal-700 text-teal-500"></span>
+    </div>
+    
+</head>
+<body>
+
+    <!-- Header Utama (Judul Fiqh Thaharah) -->
+    <header id="main-title-bar" class="p-4 md:p-6 text-center">
+        <h1 class="text-4xl md:text-5xl font-black text-gray-900 tracking-wider">FIQH THAHARAH</h1>
+    </header>
+
+    <div class="main-container p-6 md:p-10 lg:p-12">
+
+        <!-- Kontainer Halaman -->
+        <div id="page-container">
+            
+            <!-- Halaman 1: BERANDA -->
+            <section id="page-beranda" data-page="beranda" class="flex flex-col items-center justify-center min-h-[70vh]">
+                <div class="content-card w-full max-w-4xl text-center p-8 md:p-12 border-b-8 border-var(--color-pastel-blue)">
+                    <h2 class="text-3xl font-extrabold text-orange-500 mb-8">Selamat Datang! Pilih Modul Pembelajaran</h2>
+                    
+                    <!-- Navigasi Utama di Tengah Halaman -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        
+                        <!-- Menu 1: Materi -->
+                        <div onclick="navigateTo('materi-list')" 
+                             class="menu-card bg-orange-100 border-orange-500 hover:border-orange-600 text-left">
+                            <h3 class="text-xl font-bold text-orange-700 mb-2">Materi Inti [Image of open book]</h3>
+                            <p class="text-sm text-gray-600">Pelajari konsep dasar Thaharah. Anda memiliki **batas waktu 8 menit** untuk mengakses semua sub-judul.</p>
+                            <button class="text-sm font-semibold text-orange-500 mt-2">Masuk →</button>
+                        </div>
+
+                        <!-- Menu 2: Baca Ini Dahulu -->
+                        <div onclick="navigateTo('baca-dahulu')" 
+                             class="menu-card bg-purple-100 border-purple-500 hover:border-purple-600 text-left">
+                            <h3 class="text-xl font-bold text-purple-700 mb-2">Baca Ini Dahulu [Image of checklist]</h3>
+                            <p class="text-sm text-gray-600">Pahami tujuan pembelajaran, aturan sesi, dan petunjuk penggunaan aplikasi ini sebelum memulai.</p>
+                            <button class="text-sm font-semibold text-purple-500 mt-2">Masuk →</button>
+                        </div>
+                        
+                        <!-- Menu 3: Mulai Sesi (Kuis) -->
+                        <div onclick="navigateTo('mulai-sesi')" 
+                             class="menu-card bg-green-100 border-green-500 hover:border-green-600 text-left">
+                            <h3 class="text-xl font-bold text-green-700 mb-2">Mulai Sesi Kuis [Image of a star]</h3>
+                            <p class="text-sm text-gray-600">Akses latihan, kuis, atau sesi evaluasi Anda.</p>
+                            <button class="text-sm font-semibold text-green-500 mt-2">Masuk →</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Halaman 2: DAFTAR SUB-JUDUL MATERI (Level 1) -->
+            <section id="page-materi-list" data-page="materi-list" class="hidden">
+                <!-- Sticky Timer dan Navigasi Materi -->
+                <div id="material-nav-sticky" class="mb-6 py-3 px-0">
+                    <div class="flex justify-between items-center max-w-4xl mx-auto">
+                        <!-- Timer Display -->
+                        <div id="timer-display" class="text-center text-xl font-extrabold text-white bg-red-500 px-4 py-2 rounded-full shadow-lg transition-colors duration-500">
+                            <span class="text-sm font-semibold block uppercase leading-none">Waktu Materi</span>
+                            <span id="time-remaining" class="tracking-wider text-2xl">08:00</span>
+                        </div>
+                        
+                        <!-- Judul Halaman Level 1 -->
+                        <h2 class="text-2xl font-bold text-gray-800 hidden sm:block">Daftar Sub-Judul</h2>
+                        
+                        <!-- Tombol Kembali -->
+                        <button onclick="navigateTo('beranda')" class="text-sm text-gray-600 hover:text-orange-500 font-semibold">
+                            ← Ke Beranda
+                        </button>
+                    </div>
+                </div>
+
+                <div class="content-card w-full max-w-4xl mx-auto mt-6">
+                    <p class="text-md text-red-500 font-semibold mb-6">Waktu hitung mundur sedang berjalan! Segera pilih sub-judul yang ingin Anda pelajari.</p>
+                    
+                    <!-- Navigasi ke Level 2 (Isi Materi) -->
+                    <div id="materi-list-buttons" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Konten akan diisi oleh JS berdasarkan dataMATERI -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Halaman 3: ISI MATERI (Level 2) -->
+            <section id="page-materi-content" data-page="materi-content" class="hidden">
+                 <!-- Sticky Timer dan Navigasi Materi (diulang) -->
+                <div id="material-content-sticky-nav" class="mb-6 py-3 px-0 sticky top-0 z-10 bg-white shadow-md">
+                    <div class="flex flex-col sm:flex-row justify-between items-center max-w-4xl mx-auto">
+                        <!-- Tombol Kembali ke Daftar Sub-Judul -->
+                        <button onclick="navigateTo('materi-list')" class="text-md text-gray-600 hover:text-purple-500 font-semibold mb-3 sm:mb-0">
+                            ← Daftar Sub-Judul
+                        </button>
+                        
+                        <!-- Timer Display (diulang dari Level 1) -->
+                         <div id="timer-display-content" class="text-center text-xl font-extrabold text-white bg-red-500 px-4 py-2 rounded-full shadow-lg transition-colors duration-500">
+                            <span class="text-sm font-semibold block uppercase leading-none">Waktu Tersisa</span>
+                            <span id="time-remaining-content" class="tracking-wider text-2xl">08:00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="materi-content-detail" class="content-card w-full max-w-4xl mx-auto">
+                    <!-- Konten spesifik materi akan dimuat di sini oleh JS -->
+                </div>
+            </section>
+
+            <!-- Halaman 4: BACA INI DAHULU -->
+            <section id="page-baca-dahulu" data-page="baca-dahulu" class="hidden">
+                <div class="content-card w-full max-w-4xl mx-auto">
+                    <h2 class="text-3xl font-extrabold text-purple-600 mb-6 border-b-4 border-purple-300 pb-3">Petunjuk dan Aturan Sesi Belajar</h2>
+                    <div class="space-y-6 text-gray-700">
+                        <h3 class="text-2xl font-semibold text-orange-500">Tujuan Pembelajaran</h3>
+                        <p>Setelah menyelesaikan modul ini, Anda diharapkan mampu menjelaskan secara tepat pengertian hadats dan najis, menguraikan jenis-jenis najis, dan mempraktikkan tata cara thaharah (wudhu, tayamum, mandi wajib).</p>
+                        
+                        <h3 class="text-2xl font-semibold text-orange-500">Aturan Sesi Materi (Waktu Terbatas)</h3>
+                        <ul class="list-disc ml-6 space-y-2">
+                            <li>Anda memiliki **total waktu 8 menit** untuk membaca semua sub-judul materi (Level 2).</li>
+                            <li>Timer akan dimulai begitu Anda menekan tombol "Materi" dari Beranda.</li>
+                            <li>Waktu terus berjalan meskipun Anda berpindah dari satu sub-judul ke sub-judul lainnya.</li>
+                            <li>Setelah 8 menit habis, semua konten materi akan **dikunci**.</li>
+                        </ul>
+                        
+                        <h3 class="text-2xl font-semibold text-orange-500">Aturan Sesi Kuis (Mulai Sesi)</h3>
+                        <ul class="list-disc ml-6 space-y-2">
+                            <li>Total pertanyaan adalah **30 soal** yang diberikan secara acak.</li>
+                            <li>Anda harus memilih satu jawaban sebelum dapat melanjutkan ke pertanyaan berikutnya.</li>
+                            <li>Tombol "Selesai Mengerjakan" akan muncul pada pertanyaan terakhir.</li>
+                            <li>Skor akhir akan dibulatkan menjadi **satu angka desimal**.</li>
+                        </ul>
+
+                        <button onclick="navigateTo('beranda')" class="block mt-6 px-6 py-3 bg-purple-500 text-white font-bold rounded-lg hover:bg-purple-600">
+                            ← Pahami dan Kembali ke Beranda
+                        </button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Halaman 5: MULAI SESI / KUIS INTRO -->
+            <section id="page-mulai-sesi" data-page="mulai-sesi" class="hidden flex flex-col items-center justify-center min-h-[70vh]">
+                <div class="content-card w-full max-w-3xl text-center p-8 md:p-12 border-b-8 border-green-500">
+                    <h2 class="text-3xl font-extrabold text-green-600 mb-4">Sesi Evaluasi Kuis</h2>
+                    <p class="text-xl text-gray-600 mb-8">Anda akan dihadapkan pada **30 pertanyaan** yang diacak. Jawab dengan seksama!</p>
+                    <button onclick="startQuiz()" 
+                            class="px-8 py-4 bg-green-500 text-white font-bold rounded-xl text-lg hover:bg-green-600 shadow-xl shadow-green-300">
+                        Mulai Kuis Sekarang
+                    </button>
+                    <button onclick="navigateTo('beranda')" class="block mt-6 text-sm text-gray-600 hover:text-orange-500 font-semibold mx-auto">
+                        ← Kembali ke Beranda
+                    </button>
+                </div>
+            </section>
+
+            <!-- Halaman 6: KARTU PERTANYAAN KUIS -->
+            <section id="page-quiz" data-page="quiz" class="hidden max-w-xl mx-auto">
+                <!-- Konten Quiz akan dimuat di sini oleh JS -->
+            </section>
+
+            <!-- Halaman 7: HASIL KUIS -->
+            <section id="page-result" data-page="result" class="hidden flex flex-col items-center justify-center min-h-[70vh]">
+                <div id="result-card" class="content-card w-full max-w-3xl text-center p-8 md:p-12">
+                    <!-- Konten Hasil Skor akan dimuat di sini oleh JS -->
+                </div>
+            </section>
+
+
+        </div> <!-- End of Page Container -->
+        
+        <!-- Time's Up Overlay -->
+        <div id="time-up-overlay" class="fixed inset-0 bg-gray-900 bg-opacity-95 hidden flex flex-col justify-center items-center z-50 p-6 transition-opacity duration-500">
+            <h1 class="text-5xl font-extrabold text-red-400 mb-6 animate-fade-in">WAKTU HABIS!</h1>
+            <p class="text-xl text-white text-center max-w-lg animate-fade-in" style="animation-delay: 0.5s;">Batas waktu 8 menit untuk materi telah berakhir. Konten dikunci.</p>
+            <button onclick="navigateTo('beranda')" class="px-6 py-3 bg-orange-500 text-white rounded-lg font-bold hover:bg-orange-600 mt-8 animate-fade-in" style="animation-delay: 1s;">
+                Kembali ke Beranda
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // ====================================================================
+        // DATA MATERI LENGKAP (TIDAK BERUBAH DARI VERSI SEBELUMNYA)
+        // ====================================================================
+        const dataMATERI = [
+            { 
+                id: '3.2.1', 
+                title: '3.2.1 Pengertian Hadast dan Najis', 
+                color: 'orange',
+                content: `
+                    <h2 class="content-title">Menjelaskan pengertian Hadast dan Najis</h2>
+                    <div class="space-y-4 text-gray-700 leading-relaxed">
+                        <p><strong>Najis</strong> adalah segala kotoran seperti tinja, kencing, darah (termasuk nanah), daging babi, bangkai (kecuali bangkai ikan, belalang dan sejenisnya), liur anjing, madzi (yakni air berwarna putih cair yang keluar dari kemaluan laki-laki yang biasanya karena syahwat seks, tetapi bukan air mani), wadi (yaitu air putih agak kental yang keluar dari kemaluan biasanya setelah kencing dan karena kecapekan), dan semacamnya. Inilah yang kemudian dikenal dengan istilah najis hakiki. Najis ini harus dihilangkan lebih dahulu dari badan dan pakaian, sebelum melakukan aktifitas thaharah selanjutnya.</p>
+                        <p>Selain najis hakiki, dikenal pula istilah <strong>najis hukmi</strong> atau <strong>hadats</strong> itu sendiri yakni sesuatu yang diperbuat oleh anggota badan yang menyebabkan ia terhalang untuk melakukan shalat.</p>
+                        <p>Hadats ini ada dua macam, yaitu hadats kecil dan hadats besar. <strong>Hadats kecil</strong> adalah suatu keadaan di mana seorang muslim tidak dapat mengerjakan shalat kecuali dalam keadaan wudlu atau tayammum. Yang termasuk hadats kecil adalah buang air besar dan air kecil, kentut, menyentuh kemaluan tanpa pembatas, dan tidur nyenyak dalam posisi berbaring. Sedangkan <strong>hadats besar</strong> (seperti: junub dan haid) harus disucikan dengan mandi besar, atau bila tidak memungkinkan untuk mandi maka cukup berwudlu’ atau tayammum (Abdi, 2023).</p>
+                    </div>
+                `
+            },
+            { 
+                id: '3.2.2', 
+                title: '3.2.2 Hukum tentang Hadast dan Najis', 
+                color: 'red',
+                content: `
+                    <h2 class="content-title">Menjelaskan Hukum tentang Hadast dan Najis</h2>
+                    <div class="space-y-4 text-gray-700 leading-relaxed">
+                        <h3 class="text-xl font-semibold text-purple-600">Hukum Hadast</h3>
+                        <p>Hukumnya yakni wajib bersuci sebelum melakukan Shalat. Ada 4 macam air yang harus diketahui yaitu air kencing, air wadi, air madzi, dan air mani, dianatar keempat air tersebut yang tidak najis hanya air mani.</p>
+                        <p>Cara Bersuci untuk hadats kecil yakni dengan wudhu, sedangkan bersuci untuk hadast besar yaitu dengan mandi wajib. Tayammum juga bisa sebagai pengganti wudhu dan mandi apabila keterbatasan air atau keterbatasan air atau sakit yang berbahaya apabila terkena air. Materi dilanjutkan dengan tata cara berwudhu, tayammum, mandi wajib, serta solat.</p>
+                        
+                        <h3 class="text-xl font-semibold text-purple-600 mt-6">Hukum Najis</h3>
+                        <p>Hukumnya yakni wajib dihilangkan dari badan, pakaian atau tempat yang sahnya untuk ibadah, najis ini tibak bisa lagi di sucikan dengan berwudhu atau mandi saja tetapi ada beberapa najis yang harus disucikan dengan tanah atau batu</p>
+                        <p><strong>Ada 3 Jenis Najis dan cara mensucikannya :</strong></p>
+                        
+                        <h4 class="text-lg font-semibold text-orange-500 mt-4">1. Najis Mukhafafah / Ringan</h4>
+                        <p>Contohnya air kencing bayi laki-laki yang belum makan sesuatu kecuali air susu ibunya. Jika sang bayi sudah pernah mengonsumsi makanan selain air susu ibu, semisal susu kaleng buatan pabrik atau yang lainnya, maka air kencingnya sudah tidak lagi dikatakan najis ringan, melainkan najis sedang.</p>
+                        
+                        <h4 class="text-lg font-semibold text-orange-500 mt-4">2. Najis Mutawasithah / Sedang</h4>
+                        <p>Contohnya nanah, darah, kotoran yang keluar dari qubul dan dubur manusia atau binatang, minuman keras, darah haid dan nifas, wadi dan madzi, juga bangkai (termasuk tulang dan bulunya). Bangkai manusia, belalang, dan ikan tidak dianggap najis.</p>
+                        <p><strong>Najis ini dibagi menjadi 2 Macam:</strong></p>
+                        <ul class="list-disc ml-6">
+                            <li>Najis ‘Ainiyah, yang tampak, Warna, bau, dan rasanya</li>
+                            <li>Najis Hukmiah, yang tidak tampak, contohnya air kencing atau arak yang sudah kering</li>
+                        </ul>
+
+                        <h4 class="text-lg font-semibold text-orange-500 mt-4">3. Najis Mugholadoh / Besar</h4>
+                        <p>Dalam hal ini yang paling banyak dikutip adalah Air Liur Anjing. Berdasarkan Al-Qur’an Surat Al-An’am ayat 145 yang artinya : "Tidak kudapati di dalam apa yang diwahyukan kepadaku sesuatu yang diharamkan memakannya bagi yang ingin memakannya, kecuali (daging) hewan yang mati (bangkai), darah yang mengalir, daging babi karena ia najis, atau yang disembelih secara fasik, (yaitu) dengan menyebut (nama) selain Allah. Akan tetapi, siapa pun yang terpaksa bukan karena menginginkannya dan tidak melebihi (batas darurat), maka sesungguhnya Tuhanmu Maha Pengampun Lagi Maha Penyayang."</p>
+                        <p>Ada pun Rasulullah SAW pernah bersabda "Jika seekor anjing menjilat bejana salah satu daripada kamu sekalian, maka hendaknya kamu menuangkan bejana itu (mengosongkan isinya) kemudian membasuhnya tujuh kali." (HR Muslim).</p>
+
+                        <h4 class="text-lg font-semibold text-purple-600 mt-6">Mensucikan dari Najis</h4>
+                        <ul class="list-disc ml-6 space-y-2">
+                            <li><strong>Najis Mukhaffafah:</strong> Jika sesuatu itu terkena najis Mukhaffafah, maka cara mensucikannya yaitu dengan memercikkan air suci atau air mutlak pada sesuatu yang terkena najis. Air mutlak adalah air murni termasuk di dalamnya air sumur, air hujan, air sungai, dan embun. Dasarnya adalah hadits berikut ini, Dari As-Sam'i RA berkata bahwa Nabi Muhammad SAW bersabda, "Air kencing bayi perempuan harus dicuci sedangkan air kencing bayi laki-laki cukup dipercikkan air saja." (HR Abu Daud, An-Nasai, dan Al-Hakim).</li>
+                            <li><strong>Najis Muthawasithah:</strong> Jika sesuatu itu terkena najis Mutawasithah ('Ainiyah), maka cara mensucikannya yaitu dengan mencucinya hingga warna, bau, dan rasanya hilang. Kemudian dibasuh dengan air yang suci. Jika sesuatu itu terkena najis Mutawasithah (Hukmiyah), maka cara mensucikannya yaitu dengan membasuh atau mengalirkan air suci pada sesuatu yang terkena najis.</li>
+                            <li><strong>Najis mugholadoh:</strong> Jika sesuatu itu terkena najis Mughallazah, maka cara mensucikannya yaitu dengan mencucinya sampai tujuh kali dan salah satunya dicampur dengan debu atau tanah. Tanah di sini tidak boleh diganti dengan bahan lainnya misal sabun, deterjen, atau yang lainnya. Kemudian membasuh atau mengalirkan air suci pada sesuatu yang terkena najis tersebut.</li>
+                            <li><strong>Najis Makfu (Najis yang dimaafkan):</strong> Najis Makfu adalah najis yang tidak wajib disucikan karena terlampau sedikit dan tidak dapat dibedakan antara yang terkena najis dan yang tidak. Contohnya darah atau nanah yang sedikit, bangkai hewan yang tidak mengalir darahnya, percikan air najis yang sedikit, dan lain sebagainya. (Ramadanti, 2023)</li>
+                        </ul>
+                    </div>
+                `
+            },
+            { 
+                id: '3.2.3', 
+                title: '3.2.3 Hal-hal yang Menyebabkan Hadats Besar', 
+                color: 'purple',
+                content: `
+                    <h2 class="content-title">Menjelaskan hal-hal yang menyebabkan hadast besar</h2>
+                    <div class="space-y-4 text-gray-700 leading-relaxed">
+                        <h3 class="text-xl font-semibold text-purple-600">Penyebab Hadast Besar</h3>
+                        <ul class="list-disc ml-6 space-y-3">
+                            <li><strong>Keluarnya Mani:</strong> Disini dimana seseorang keluar maninya dari kemaluan, sehingga seseorang tersebut diharuskan mandi janabah, baik keluar mani tersebut sengaja (masturbasi) ataupun tidak sengaja. (HR. Bukhari dan Muslim)</li>
+                            <li><strong>Bertemunya 2 Kemaluan:</strong> Bertemunya dua kemaluan yang dimaksud adalah dimana kemaluan laki-laki dan kemaluan wanita bertemu, dan dalam istilah disebut dengan bersetubuh (jima’). (HR. Muttaqun ‘alahi)</li>
+                            <li><strong>Meninggal Dunia:</strong> bagi seseorang yang meninggal dunia, maka wajib bagi orang lain yang masih hidup untuk memandikan jenazah tersebut. (HR. Bukhari dan Muslim)</li>
+                            <li><strong>Haid:</strong> Haid atau yang disebut dengan menstruasi merupakan kejadian alamiyah... (QS. Al-Baqarah : 22)</li>
+                            <li><strong>Nifas:</strong> Nifas adalah dimana keluarnya darah dari kemaluan seorang wanita yang telah melahirkan seorang anak.</li>
+                            <li><strong>Melahirkan:</strong> Melahirkan merupakan tugas dari seorang wanita dan jika wanita tersebut dalam kondisi sudah melahirkan dan meskipun anak nya dalam keadaan meninggal, maka tetap wajib hukumnya untuk melakukan mandi janabah. (Aprina, 2020)</li>
+                        </ul>
+                    </div>
+                `
+            },
+            { 
+                id: '3.2.4', 
+                title: '3.2.4 Tata Cara Mensucikan Diri & Macam Air', 
+                color: 'blue',
+                content: `
+                    <h2 class="content-title">Menjelaskan tata cara mensucikan diri</h2>
+                    <div class="space-y-4 text-gray-700 leading-relaxed">
+                        <p>Hukum dan dasar aturan mengenai kewajiban mandi wajib tertuang dalam Surat Al-Maidah (5:6) dan Hadis (HR. Bukhari dan Muslim).</p>
+                        
+                        <h3 class="text-xl font-semibold text-purple-600 mt-6">Tata Cara Mandi Wajib</h3>
+                        <ol class="list-decimal ml-6 space-y-2">
+                            <li>Dengan Niat “Nawaitu Ghusla liraf’il hadatsil akbari fardhon lillahi ta’ala”</li>
+                            <li>Membasuh Kedua tangan</li>
+                            <li>Membersihkan Kemaluan dengan tangan kiri dan menggosokan tangan pada tanah atau sejenisnya Kecuali Sabun</li>
+                            <li>Berwudhu seperti berwudhu shalat</li>
+                            <li>Sss Kemudian menuangkan air ke atas kepala dengan memakai wangi-wangian, memasukkan jari-jari tangan pada pokok (pangkal) rambut menggosok-gosoknya, meratakan seluruh badan dimulai dari sisi kanan kemudian sisi kiri dengan digosok, dan menuangkan air sampai merata tiga kali.</li>
+                            <li>Melepaskan ikatan rambut atau cukup menyiramnya.</li>
+                            <li>Membasuh kedua kaki masing-masing tiga kali dengan mendahulukan kaki kanan.</li>
+                            <li>Tidak berlebih-lebihan dalam menggunakan air. (Ilham, 2023)</li>
+                        </ol>
+
+                        <h3 class="text-xl font-semibold text-purple-600 mt-6">Macam air untuk bersuci</h3>
+                        <p>Tidak semua air bisa untuk bersuci. Air yang bisa di pakai untuk bersuci disebut <strong>Air Mutlak</strong>. Macam-macamnya adalah: Air Laut, Air Hujan, Air Sumur, Air Sungai, Air Embun, Mata Air, Air salju.</p>
+                        <p>Selain Air Mutlak ada 2 jenis lagi yakni Air Musta’mal dan Air Musyammas</p>
+                        <ul class="list-disc ml-6 space-y-2">
+                            <li><strong>Air Musta’mal:</strong> Air musta’mal merupakan air sisa bersuci, baik berwudhu atau mandi yang menetes dari tubuh seseorang yang mana tidak lagi bisa digunakan untuk bersuci.</li>
+                            <li><strong>Air Musyammas:</strong> Air musyammas adalah jenis air yang makruh apabila digunakan untuk berwudhu, dikarenakan dikhawatirkan lebih banyak mudharatnya bagi muslim. (Santoso, 2024)</li>
+                        </ul>
+                    </div>
+                `
+            },
+            { 
+                id: '3.2.5', 
+                title: '3.2.5 Pengertian Wudhu dan Tayamum', 
+                color: 'green',
+                content: `
+                    <h2 class="content-title">Memberikan pengertian tentang wudhu dan tayamum</h2>
+                    <div class="space-y-4 text-gray-700 leading-relaxed">
+                        <h3 class="text-xl font-semibold text-purple-600">Wudhu</h3>
+                        <p>Wudu secara bahasa berasal dari kata “wadla’a” yang berarti bersih, dan secara istilah adalah menggunakan air suci untuk membersihkan empat anggota tubuh (wajah, dua tangan, kepala, dan kaki) sesuai aturan. (QS. Al-Ma’idah: 5:6) dan (HR. Al-Bukhari, Muslim, Tirmidzi, Abu Daud, dan Ahmad).</p>
+                        <h4 class="text-lg font-semibold mt-4">Hal-hal yang membatalkan wudhu:</h4>
+                        <ul class="list-disc ml-6 space-y-2">
+                            <li>Keluarnya sesuatu dari dua lubang bawah (qubul dan dubur).</li>
+                            <li>Tidur nyenyak dalam posisi berbaring.</li>
+                            <li>Menyentuh kemaluan tanpa pembatas.</li>
+                            <li>Hilang akal, seperti gila, pingsan, atau mabuk</li>
+                            <li>Bersetubuh.</li>
+                        </ul>
+
+                        <h3 class="text-xl font-semibold text-purple-600 mt-6">Tayamum</h3>
+                        <p>tayamum secara bahasa berarti menyengaja, sedangkan secara istilah adalah menyampaikan tanah ke muka dan dua tangan sebagai ganti dari wudhu dan mandi dengan syarat-syarat tertentu.</p>
+                        <h4 class="text-lg font-semibold mt-4">Syarat-Syarat Tayamum:</h4>
+                        <ul class="list-disc ml-6 space-y-2">
+                            <li>Tidak Tersedianya Air</li>
+                            <li>Kondisi sakit atau Khawatir akan membahayakn</li>
+                            <li>Sedang dalam perjalanan dan tidak menemukan air</li>
+                            <li>Air yang ada tidak mencukupi</li>
+                            <li>Waktu shalat hampi habis untuk mencari air yang membutuhkan wakt lama</li>
+                        </ul>
+                    </div>
+                `
+            },
+            { 
+                id: '3.5.6', 
+                title: '3.5.6 Tata Cara Berwudhu dan Tayamum', 
+                color: 'teal',
+                content: `
+                    <h2 class="content-title">Menjelaskan tentang tata cara berwudhu dan tayamum</h2>
+                    <div class="space-y-4 text-gray-700 leading-relaxed">
+                        <h3 class="text-xl font-semibold text-purple-600">Wudhu</h3>
+                        <ol class="list-decimal ml-6 space-y-2">
+                            <li>Niat Berwudhu, Karena Allah mengucapkan Bismillah. (HR. Nasa’i dan Ibn Khuzaimah).</li>
+                            <li>Membasuh kedua telapak tangan tiga kali, serta menyela-nyelai jari-jemari. (HR. Tirmidzi, Nasa’i, Abu Daud).</li>
+                            <li>Berkumur-kumur dan memasukkan air ke hidung, lalu menyemburkannya tiga kali. (HR. Muttafaq ‘alayh).</li>
+                            <li>Membasuh wajah tiga kali secara merata.</li>
+                            <li>Membasuh kedua tangan hingga siku tiga kali.</li>
+                            <li>Mengusap kepala satu kali, serta telinga. (HR. Abu Dawud).</li>
+                            <li>Membasuh kaki hingga mata kaki, menyela-nyelai jemari kaki tiga kali. (HR. Muttafaq ‘alayh dari Humran).</li>
+                            <li>Melakukan semua langkah dengan tertib.</li>
+                            <li>Setelah wudhu, Rasulullah menganjurkan untuk membaca syahadat (Salma, 2024)</li>
+                        </ol>
+
+                        <h3 class="text-xl font-semibold text-purple-600 mt-6">Tayamum</h3>
+                        <ol class="list-decimal ml-6 space-y-2">
+                            <li>Mempersiapkan Media tayamum, segala sesuatu yang mengandung unsur tanah, seperti pasir, batu atau debu</li>
+                            <li>Mengucapkan niat dan basmaah</li>
+                            <li>Meletakkan kedua telapak tangan ke media tayamum, Letakkan kedua telapak tangan secara bersamaan ke permukaan tanah atau media tayamum. Pastikan kedua telapak tangan menyentuh media dengan sempurna.</li>
+                            <li>Meniup kedua teapak tangan, Setelah menyentuh media tayamum, angkat kedua tangan dan tiup untuk menghilangkan debu berlebih.</li>
+                            <li>Mengusap wajah, Usap seluruh wajah dengan kedua telapak tangan secara merata, mulai dari kening hingga dagu, dan dari telinga ke telinga.</li>
+                            <li>Mengusap kedua tangan, Usap kedua tangan hingga pergelangan tangan. Gunakan telapak tangan kiri untuk mengusap punggung tangan kanan, kemudian sebaliknya.</li>
+                        </ol>
+                        <h4 class="text-lg font-semibold mt-4">Hal-hal yang membatalkan tayamum:</h4>
+                        <ul class="list-disc ml-6 space-y-2">
+                            <li>Semua yang membatalkan wudhu</li>
+                            <li>Murtad</li>
+                            <li>Datangnya waktu shalat berikutnya (Tsyara, 2025)</li>
+                        </ul>
+                    </div>
+                `
+            }
+        ];
+        
+        // ====================================================================
+        // DATA KUIS (30 Soal)
+        // ====================================================================
+        const quizData = [
+            { q: "Najis adalah segala kotoran yang harus dihilangkan sebelum melakukan ibadah. Istilah yang dikenal untuk najis jenis ini adalah...", a: 2, options: ["Najis Hukmi", "Hadats Kecil", "Najis Hakiki", "Najis Makfu"] },
+            { q: "Sesuatu yang diperbuat oleh anggota badan yang menyebabkan ia terhalang untuk melakukan shalat disebut...", a: 3, options: ["Najis Mugholadoh", "Najis Hakiki", "Najis Mutawasithah", "Hadats"] },
+            { q: "Berikut ini yang termasuk kategori Hadats Kecil adalah...", a: 2, options: ["Junub", "Menyentuh kemaluan tanpa pembatas", "Haid", "Melahirkan"] },
+            { q: "Di antara keempat jenis air berikut, yang tidak termasuk najis menurut materi ajar adalah...", a: 3, options: ["Air kencing", "Air wadi", "Air madzi", "Air mani"] },
+            { q: "Hukum asal dari Hadats dan Najis adalah...", a: 1, options: ["Hadats wajib disucikan dengan Tayammum, Najis wajib dengan air mutlak.", "Keduanya wajib dihilangkan dari badan, pakaian, atau tempat shalat.", "Keduanya cukup disucikan dengan berwudhu saja.", "Najis boleh dimaafkan, Hadats wajib disucikan."] },
+            { q: "Contoh Najis Mukhafafah (Ringan) adalah...", a: 2, options: ["Darah haid", "Air liur anjing", "Air kencing bayi laki-laki yang hanya minum ASI", "Kotoran yang keluar dari dubur manusia"] },
+            { q: "Jika seorang bayi laki-laki sudah mengonsumsi susu kaleng buatan pabrik, maka air kencingnya dikategorikan sebagai...", a: 2, options: ["Najis Makfu", "Najis Mukhafafah", "Najis Mutawasithah", "Najis Mugholadoh"] },
+            { q: "Di bawah ini adalah contoh-contoh Najis Mutawasithah (Sedang), kecuali ...", a: 0, options: ["Bangkai belalang", "Nanah dan darah", "Wadi dan madzi", "Bangkai (termasuk tulang dan bulunya)"] },
+            { q: "Najis yang tidak tampak warna, bau, dan rasanya, seperti air kencing yang sudah kering, disebut Najis Mutawasithah...", a: 1, options: ["'Ainiyah", "Hukmiyah", "Mugholadoh", "Makfu"] },
+            { q: "Najis yang paling banyak dikutip dan dikategorikan sebagai Najis Mugholadoh (Besar) adalah...", a: 3, options: ["Bangkai ikan", "Air Mani", "Daging Babi", "Air liur anjing"] },
+            { q: "Bangkai manusia, belalang, dan ikan hukumnya...", a: 3, options: ["Najis Mukhafafah", "Najis Mutawasithah", "Najis Mugholadoh", "Tidak dianggap najis"] },
+            { q: "Darah atau nanah yang terlampau sedikit dan tidak dapat dibedakan antara yang terkena najis dan yang tidak, termasuk jenis...", a: 1, options: ["Najis Mugholadoh", "Najis Makfu", "Najis Hukmiyah", "Najis Mutawasithah"] },
+            { q: "Jika benda najis jatuh pada makanan cair, maka hukum makanan tersebut adalah...", a: 1, options: ["Boleh dimakan dengan membuang sedikit bagian atasnya.", "Hukumnya najis secara keseluruhan.", "Hukumnya suci karena dapat disucikan.", "Hukumnya Makfu (dimaafkan)."] },
+            { q: "Cara mensucikan benda yang terkena Najis Mukhafafah adalah...", a: 2, options: ["Dicucinya tujuh kali, salah satunya dengan debu.", "Dicuci hingga warna, bau, dan rasanya hilang.", "Cukup dengan memercikkan air suci atau air mutlak.", "Cukup dilap dengan kain kering."] },
+            { q: "Air mutlak yang digunakan untuk memercikkan Najis Mukhafafah adalah...", a: 2, options: ["Air yang sudah dipakai bersuci (Musta'mal).", "Air yang dipanaskan di bawah sinar matahari (Musyammas).", "Air murni seperti air sumur, air hujan, atau embun.", "Air teh atau kopi."] },
+            { q: "Cara mensucikan Najis Mutawasithah 'Ainiyah adalah...", a: 0, options: ["Membasuhnya dengan air suci sampai warna, bau, dan rasanya hilang.", "Mencuci tujuh kali, salah satunya dengan sabun.", "Cukup mengalirkan air suci.", "Dipercikkan air suci pada bagian yang terkena."] },
+            { q: "Cara mensucikan Najis Mutawasithah Hukmiyah adalah...", a: 2, options: ["Membasuhnya tujuh kali, salah satunya dengan tanah.", "Mencucinya hingga warna, bau, dan rasanya hilang.", "Dengan membasuh atau mengalirkan air suci pada sesuatu yang terkena najis.", "Cukup dengan dijemur hingga kering."] },
+            { q: "Tata cara mensucikan benda yang terkena Najis Mugholadoh adalah mencucinya sampai tujuh kali, dan salah satunya harus dicampur dengan...", a: 2, options: ["Sabun atau deterjen", "Air cuka", "Debu atau tanah", "Kapur barus"] },
+            { q: "Tanah yang digunakan untuk mensucikan Najis Mugholadoh tidak boleh diganti dengan bahan lain (misal sabun, deterjen, atau lainnya). Alasan utama menurut materi ajar adalah...", a: 2, options: ["Sabun dan deterjen tidak memiliki daya pembersih yang sama.", "Hukumnya boleh diganti jika dalam keadaan darurat.", "Karena tuntunan syariat mengharuskan menggunakan debu atau tanah.", "Tidak ada bahan lain yang sebersih tanah."] },
+            { q: "Salah satu penyebab Hadats Besar yang dialami oleh laki-laki maupun perempuan adalah...", a: 2, options: ["Buang air besar", "Tidur nyenyak dalam posisi duduk", "Keluarnya Mani", "Kentut"] },
+            { q: "Kondisi yang mewajibkan mandi janabah (mandi besar) berdasarkan sabda Rasulullah SAW tentang bertemunya dua kemaluan adalah...", a: 1, options: ["Hanya jika terjadi penetrasi yang mengeluarkan mani.", "Hanya jika kedua kemaluan bertemu dan bersungguh-sungguh (menyetubuhi).", "Hanya jika kedua kemaluan menyentuh.", "Hanya jika salah satunya mengalami orgasme."] },
+            { q: "Kewajiban mandi janabah bagi seseorang yang meninggal dunia diatur dalam sabda Rasulullah SAW, yaitu...", a: 1, options: ["\"Hendaklah kamu berwudhu dengan air yang hangat.\"", "\"Mandilah dengan air daun bidara.\"", "\"Cukup dengan tayammum jika air terbatas.\"", "\"Air itu (kewajiban mandi) dari sebab air (keluarnya sperma).\""] },
+            { q: "Keluarnya darah dari kemaluan wanita setelah melahirkan seorang anak disebut...", a: 2, options: ["Haid", "Istihadhah", "Nifas", "Madzi"] },
+            { q: "Melahirkan mewajibkan mandi janabah, meskipun...", a: 2, options: ["Bayinya meninggal", "Anak yang dilahirkan adalah kembar", "Tidak ada darah yang keluar", "Semua jawaban benar"] },
+            { q: "Tata cara mandi wajib dimulai dengan niat yang berbunyi...", a: 1, options: ["Nawaitu Ghusla liraf’il hadatsil ashghari fardhon lillahi ta’ala", "Nawaitu Ghusla liraf’il hadatsil akbari fardhon lillahi ta’ala", "Nawaitu Wudhu liraf’il hadatsil akbari fardhon lillahi ta’ala", "Nawaitu Tayammum liraf’il hadatsil akbari fardhon lillahi ta’ala"] },
+            { q: "Air yang makruh apabila digunakan untuk berwudhu karena dikhawatirkan lebih banyak mudharatnya (misalnya kusta) adalah...", a: 2, options: ["Air Mutlak", "Air Musta'mal", "Air Musyammas", "Air Sumur"] },
+            { q: "Air sisa bersuci yang menetes dari tubuh seseorang, yang mana tidak lagi bisa digunakan untuk bersuci, disebut...", a: 0, options: ["Air Musta'mal", "Air Musyammas", "Air Mutlak", "Air Sungai"] },
+            { q: "Syarat agar air Musta'mal yang menetes pada wadah masih bisa digunakan untuk berwudhu adalah jika volume air dalam wadah tersebut...", a: 1, options: ["Kurang dari dua qullah", "Lebih dari dua qullah", "Sama dengan satu qullah", "Sudah dicampur dengan air hujan"] },
+            { q: "Hal-hal yang membatalkan wudhu, selain keluarnya sesuatu dari dua lubang bawah (qubul dan dubur), adalah...", a: 2, options: ["Muntah", "Tidur nyenyak dalam posisi duduk", "Hilang akal (seperti gila, pingsan, atau mabuk)", "Membasuh kedua tangan hingga siku"] },
+            { q: "Tayamum secara istilah adalah menyampaikan tanah ke muka dan dua tangan sebagai ganti dari wudhu dan mandi dengan syarat-syarat tertentu. Syarat-syarat tersebut meliputi, kecuali ...", a: 3, options: ["Tidak tersedianya air", "Kondisi sakit atau khawatir akan membahayakan", "Waktu shalat hampir habis untuk mencari air yang membutuhkan waktu lama", "Sudah melakukan shalat sebelumnya"] }
+        ];
+
+        // ====================================================================
+        // GLOBAL STATE & UTILITY (TIMER)
+        // ====================================================================
+        const TIME_LIMIT = 480; // 8 minutes in seconds
+        let timeLeft = TIME_LIMIT;
+        let timerInterval = null;
+        let isTimerActive = false;
+
+        // Cache elemen DOM
+        const pages = {
+            beranda: document.getElementById('page-beranda'),
+            'materi-list': document.getElementById('page-materi-list'),
+            'materi-content': document.getElementById('page-materi-content'),
+            'baca-dahulu': document.getElementById('page-baca-dahulu'),
+            'mulai-sesi': document.getElementById('page-mulai-sesi'),
+            'quiz': document.getElementById('page-quiz'), // Halaman Kuis
+            'result': document.getElementById('page-result') // Halaman Hasil
+        };
+        const timerDisplayElement = document.getElementById('time-remaining');
+        const timerDisplayContentElement = document.getElementById('time-remaining-content');
+        const timerContainer = document.getElementById('timer-display');
+        const timerContainerContent = document.getElementById('timer-display-content');
+        const materiListButtons = document.getElementById('materi-list-buttons');
+        const materiContentDetail = document.getElementById('materi-content-detail');
+        const overlay = document.getElementById('time-up-overlay');
+        const resultCard = document.getElementById('result-card');
+
+        // Fungsi untuk format waktu menjadi MM:SS
+        function formatTime(totalSeconds) {
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+        
+        // Fungsi untuk mengupdate kedua tampilan timer
+        function updateTimerDisplays() {
+            const formattedTime = formatTime(timeLeft);
+            timerDisplayElement.textContent = formattedTime;
+            timerDisplayContentElement.textContent = formattedTime;
+        }
+
+        // Fungsi yang berjalan setiap detik untuk timer
+        function updateTimer() {
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                isTimerActive = false;
+                timeLeft = 0;
+                updateTimerDisplays(); 
+                
+                // Kunci Konten: Sembunyikan semua konten materi dan tampilkan overlay
+                if (pages['materi-list'].style.display === 'block' || pages['materi-content'].style.display === 'block') {
+                    pages['materi-list'].style.display = 'none';
+                    pages['materi-content'].style.display = 'none';
+                    overlay.style.display = 'flex'; 
+                }
+
+                // Ganti warna timer menjadi abu-abu
+                const timerClasses = ['bg-red-700', 'bg-red-500', 'bg-orange-500', 'animate-pulse'];
+                timerContainer.classList.remove(...timerClasses);
+                timerContainerContent.classList.remove(...timerClasses);
+                timerContainer.classList.add('bg-gray-600');
+                timerContainerContent.classList.add('bg-gray-600');
+
+                return;
+            }
+
+            timeLeft--;
+            updateTimerDisplays();
+            
+            // Logika Peringatan Warna
+            const container = timerContainer;
+            const containerContent = timerContainerContent;
+
+            // Hapus semua kelas warna dan animasi
+            container.classList.remove('bg-red-700', 'bg-red-500', 'bg-orange-500', 'animate-pulse');
+            containerContent.classList.remove('bg-red-700', 'bg-red-500', 'bg-orange-500', 'animate-pulse');
+            
+            if (timeLeft <= 60) {
+                // < 1 Menit: Merah Berkedip
+                container.classList.add('bg-red-700', 'animate-pulse');
+                containerContent.classList.add('bg-red-700', 'animate-pulse');
+            } else if (timeLeft <= 120) {
+                // 1-2 Menit: Oranye
+                container.classList.add('bg-orange-500');
+                containerContent.classList.add('bg-orange-500');
+            } else {
+                 // > 2 Menit: Merah Normal
+                container.classList.add('bg-red-500');
+                containerContent.classList.add('bg-red-500');
+            }
+        }
+
+        // Fungsi untuk memulai timer
+        function startTimer() {
+            if (isTimerActive) return; 
+            if (timeLeft <= 0) {
+                updateTimer(); 
+                return;
+            }
+            timerInterval = setInterval(updateTimer, 1000);
+            isTimerActive = true;
+        }
+
+        // Fungsi untuk mengelola navigasi antar halaman
+        window.navigateTo = (pageId, materiId = null) => {
+            console.log(`Navigasi ke: ${pageId}`); 
+            // Sembunyikan semua halaman
+            Object.values(pages).forEach(page => page.style.display = 'none');
+            overlay.style.display = 'none';
+
+            // Logika Halaman Kuis
+            if (pageId === 'quiz' || pageId === 'result') {
+                pages[pageId].style.display = 'block';
+                return;
+            }
+
+            // Logika Halaman Materi (Level 1 & 2)
+            if (pageId === 'materi-list' || pageId === 'materi-content') {
+                if (timeLeft <= 0) {
+                    overlay.style.display = 'flex';
+                    updateTimerDisplays(); 
+                    return; 
+                }
+                
+                startTimer();
+
+                if (pageId === 'materi-content' && materiId) {
+                    pages['materi-content'].style.display = 'block';
+                    loadMateriContent(materiId);
+                } else {
+                    pages['materi-list'].style.display = 'block';
+                }
+            } else {
+                // Halaman Non-Materi (Beranda, Baca Dahulu, Mulai Sesi)
+                clearInterval(timerInterval);
+                isTimerActive = false;
+                
+                if (pages[pageId]) {
+                    if (pageId === 'beranda' || pageId === 'mulai-sesi' || pageId === 'result') {
+                        pages[pageId].style.display = 'flex'; 
+                    } else {
+                        pages[pageId].style.display = 'block';
+                    }
+                }
+            }
+        }
+        
+        // Fungsi untuk memuat konten Level 2
+        function loadMateriContent(materiId) {
+            const materi = dataMATERI.find(m => m.id === materiId);
+            if (materi) {
+                materiContentDetail.innerHTML = `<h2 class="content-title text-${materi.color}-700">${materi.title}</h2> ${materi.content}`;
+                window.scrollTo(0, 0); 
+            } else {
+                materiContentDetail.innerHTML = '<div class="text-center p-8 text-red-500">Konten tidak ditemukan.</div>';
+            }
+        }
+        
+        // Fungsi untuk mengisi tombol navigasi Level 1
+        function buildMateriList() {
+            let html = '';
+            dataMATERI.forEach(materi => {
+                html += `
+                    <button onclick="navigateTo('materi-content', '${materi.id}')" 
+                            class="menu-card bg-${materi.color}-100 border-${materi.color}-500 hover:border-${materi.color}-600 text-left">
+                        <h3 class="text-xl font-bold text-${materi.color}-700 mb-1">${materi.title}</h3>
+                        <p class="text-sm text-gray-600">Tekan untuk melihat rincian materi ini.</p>
+                        <span class="text-sm font-semibold text-${materi.color}-500 mt-2 block">Baca Sekarang →</span>
+                    </button>
+                `;
+            });
+            materiListButtons.innerHTML = html;
+        }
+
+        // ====================================================================
+        // KONTROL KUIS
+        // ====================================================================
+
+        const TOTAL_QUESTIONS = quizData.length;
+        // Skor per soal = 100 / 30 = 3.3333...
+        const SCORE_PER_QUESTION = 100 / TOTAL_QUESTIONS; 
+
+        let quizState = {
+            shuffledQuiz: [],
+            currentQuestionIndex: 0,
+            userAnswers: new Array(TOTAL_QUESTIONS).fill(null), 
+            score: 0,
+            correctCount: 0,
+        };
+        
+        // Utility function to shuffle array (Fisher-Yates)
+        function shuffleArray(array) {
+            let arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]]; // Swap
+            }
+            return arr;
+        }
+
+        function startQuiz() {
+            // Inisialisasi Kuis
+            quizState.shuffledQuiz = shuffleArray(quizData);
+            quizState.currentQuestionIndex = 0;
+            quizState.userAnswers = new Array(TOTAL_QUESTIONS).fill(null); 
+            quizState.score = 0;
+            quizState.correctCount = 0;
+
+            // Navigasi ke halaman kuis
+            navigateTo('quiz'); 
+            renderQuizCard();
+        }
+
+        function renderQuizCard() {
+            const qIndex = quizState.currentQuestionIndex;
+            const currentQ = quizState.shuffledQuiz[qIndex];
+            const questionNumber = qIndex + 1;
+            const selectedOption = quizState.userAnswers[qIndex];
+            
+            const quizContainer = document.getElementById('page-quiz');
+
+            // Render HTML Kartu Pertanyaan
+            quizContainer.innerHTML = `
+                <div class="content-card p-6 md:p-8">
+                    <div class="mb-6 flex justify-between items-center text-gray-500 border-b pb-2">
+                        <span class="font-semibold text-xl text-blue-600">Soal ${questionNumber} dari ${TOTAL_QUESTIONS}</span>
+                        <span class="text-sm">Fiqih Thaharah</span>
+                    </div>
+                    
+                    <!-- Question Text -->
+                    <div class="bg-blue-50 p-6 md:p-8 rounded-xl shadow-inner mb-8 min-h-[120px] flex items-center">
+                        <p class="text-xl font-bold text-gray-800 leading-relaxed">${currentQ.q}</p>
+                    </div>
+
+                    <!-- Options -->
+                    <div id="optionsContainer" class="space-y-3">
+                        ${currentQ.options.map((option, index) => `
+                            <button
+                                data-index="${index}"
+                                class="quiz-option w-full p-4 text-left rounded-lg border-2 border-gray-200 transition-all duration-150 text-gray-700 font-medium 
+                                ${index === selectedOption ? 'selected' : 'bg-white hover:bg-gray-50'}"
+                            >
+                                <span class="font-bold mr-3">${String.fromCharCode(65 + index)}.</span> ${option}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Navigation Button -->
+                    <button id="navButton" class="quiz-nav-button w-full py-4 mt-8 text-lg font-bold rounded-xl text-white shadow-lg transition-all duration-200 
+                        ${selectedOption !== null ? 'bg-orange-500 hover:bg-orange-600 shadow-orange-300' : 'bg-gray-400 cursor-not-allowed'}" 
+                        ${selectedOption === null ? 'disabled' : ''}>
+                        ${questionNumber === TOTAL_QUESTIONS ? 'Selesai Mengerjakan' : 'Pertanyaan Selanjutnya'}
+                    </button>
+                </div>
+            `;
+
+            // Attach event listeners
+            document.getElementById('optionsContainer').querySelectorAll('.quiz-option').forEach(button => {
+                button.addEventListener('click', handleOptionSelect);
+            });
+
+            const navButton = document.getElementById('navButton');
+            if (navButton) {
+                if (questionNumber === TOTAL_QUESTIONS) {
+                    navButton.addEventListener('click', finishQuiz);
+                } else {
+                    navButton.addEventListener('click', nextQuestion);
+                }
+            }
+        }
+
+        function handleOptionSelect(event) {
+            const selectedIndex = parseInt(event.currentTarget.getAttribute('data-index'));
+            const currentQIndex = quizState.currentQuestionIndex;
+
+            // Update user's answer
+            quizState.userAnswers[currentQIndex] = selectedIndex;
+
+            // Re-render untuk menampilkan pilihan yang baru
+            renderQuizCard(); 
+        }
+
+        function nextQuestion() {
+            if (quizState.currentQuestionIndex < TOTAL_QUESTIONS - 1) {
+                quizState.currentQuestionIndex++;
+                renderQuizCard();
+                window.scrollTo(0, 0); // Gulir ke atas untuk pertanyaan baru
+            }
+        }
+
+        function finishQuiz() {
+            calculateScore();
+            navigateTo('result');
+            renderResultView();
+        }
+
+        function calculateScore() {
+            let correctCount = 0;
+            let totalScore = 0;
+
+            for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+                const questionInQuiz = quizState.shuffledQuiz[i];
+                const userAnswer = quizState.userAnswers[i];
+
+                if (userAnswer !== null && userAnswer === questionInQuiz.a) {
+                    correctCount++;
+                    totalScore += SCORE_PER_QUESTION;
+                }
+            }
+
+            quizState.correctCount = correctCount;
+            // Pembulatan ke 1 angka desimal
+            quizState.score = parseFloat(totalScore.toFixed(1)); 
+        }
+
+        function renderResultView() {
+            const finalScore = quizState.score.toFixed(1);
+            const passingScore = 70.0; // Angka kelulusan contoh
+            const isPassed = quizState.score >= passingScore;
+
+            // Tentukan warna dan teks berdasarkan kelulusan
+            const colorClass = isPassed ? 'text-green-600 border-green-500 bg-green-50' : 'text-red-600 border-red-500 bg-red-50';
+            const passText = isPassed ? 'LULUS' : 'BELUM LULUS';
+
+            resultCard.innerHTML = `
+                <h2 class="text-4xl font-extrabold text-gray-800 mb-8">Hasil Evaluasi Kuis</h2>
+                
+                <div class="p-8 rounded-2xl shadow-xl mb-8 border-4 ${colorClass}">
+                    <p class="text-2xl font-bold mb-4 ${colorClass}">${passText} </p>
+                    <p class="text-6xl font-black ${colorClass}">${finalScore}</p>
+                    <p class="text-xl font-semibold mt-2 text-gray-700">Skor Akhir</p>
+                </div>
+
+                <div class="bg-gray-50 p-6 rounded-xl shadow-inner mb-8 text-gray-700 text-left">
+                    <p class="text-lg font-semibold mb-2 text-orange-500">Rincian:</p>
+                    <p>Total Soal: <span class="font-bold">${TOTAL_QUESTIONS}</span></p>
+                    <p>Jawaban Benar: <span class="font-bold text-green-600">${quizState.correctCount}</span></p>
+                    <p>Jawaban Salah: <span class="font-bold text-red-600">${TOTAL_QUESTIONS - quizState.correctCount}</span></p>
+                    <p>Skor Maksimal: 100.0</p>
+                </div>
+
+                <button onclick="navigateTo('mulai-sesi')" class="quiz-nav-button w-full py-4 text-lg font-bold rounded-xl text-white bg-blue-500 hover:bg-blue-600 shadow-lg shadow-blue-300 transition-all duration-200">
+                    Ulangi Kuis
+                </button>
+                <button onclick="navigateTo('beranda')" class="block mt-4 text-sm text-gray-600 hover:text-orange-500 font-semibold mx-auto">
+                    Kembali ke Beranda
+                </button>
+            `;
+        }
+
+
+        // --- 5. INITIALIZATION ---
+        window.onload = () => {
+            console.log("Aplikasi Fiqih Thaharah dimuat. Menuju Beranda."); 
+            buildMateriList();
+            updateTimerDisplays(); 
+            navigateTo('beranda');
+        }
+
+    </script>
+
+</body>
+</html>
